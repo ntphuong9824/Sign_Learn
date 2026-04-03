@@ -1,0 +1,141 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# application.yml — cấu hình môi trường DEVELOPMENT (local)
+#
+# Để chạy production, đặt biến môi trường hoặc dùng application-prod.yml
+# KHÔNG commit file này lên git nếu có chứa thông tin nhạy cảm thật.
+# ─────────────────────────────────────────────────────────────────────────────
+
+spring:
+
+    # ── Database ──────────────────────────────────────────────────────────────
+    datasource:
+        # Local: chạy docker-compose up -d postgres
+        url: jdbc:postgresql://localhost:5432/signlearn
+        username: postgres
+        password: password123
+        driver-class-name: org.postgresql.Driver
+        # Connection pool (HikariCP — mặc định của Spring Boot)
+        hikari:
+            maximum-pool-size: 10
+            minimum-idle: 5
+            connection-timeout: 30000
+            idle-timeout: 600000
+
+    # ── JPA / Hibernate ───────────────────────────────────────────────────────
+    jpa:
+        hibernate:
+            # update: tự tạo/cập nhật bảng theo entity — chỉ dùng khi dev
+            # validate: chỉ kiểm tra — dùng khi production
+            ddl-auto: update
+        show-sql: false         # true để debug query SQL
+        properties:
+            hibernate:
+                format_sql: true
+                dialect: org.hibernate.dialect.PostgreSQLDialect
+                jdbc:
+                    batch_size: 20   # Batch insert/update cho performance
+
+    # ── File Upload ───────────────────────────────────────────────────────────
+    servlet:
+        multipart:
+            enabled: true
+            max-file-size: 50MB       # Tối đa mỗi file
+            max-request-size: 55MB    # Tối đa toàn request
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Server
+# ─────────────────────────────────────────────────────────────────────────────
+server:
+    port: 8080
+    error:
+        include-message: always     # Hiển thị message trong error response
+        include-binding-errors: always
+
+# ─────────────────────────────────────────────────────────────────────────────
+# JWT Configuration
+# ─────────────────────────────────────────────────────────────────────────────
+jwt:
+    # THAY ĐỔI secret này trước khi deploy production!
+    # Tối thiểu 32 ký tự, càng dài càng tốt
+    secret: "signlearn-super-secret-key-change-this-in-production-min-256-bits"
+    # Access token hết hạn sau 24 giờ (milliseconds)
+    expiration: 86400000
+
+# ─────────────────────────────────────────────────────────────────────────────
+# AI Service (Python FastAPI trên HuggingFace Spaces)
+# ─────────────────────────────────────────────────────────────────────────────
+ai:
+    service:
+        # Đổi thành URL HuggingFace Space thật sau khi deploy
+        url: "http://localhost:8000"
+        # Timeout dài cho HuggingFace cold start (30-60s)
+        timeout: 90000
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CORS — Cho phép React frontend gọi API
+# ─────────────────────────────────────────────────────────────────────────────
+cors:
+    # Nhiều origin: phân cách bằng dấu phẩy
+    allowed-origins: "http://localhost:5173,http://localhost:3000"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Firebase
+# ─────────────────────────────────────────────────────────────────────────────
+firebase:
+    # Đặt file service account JSON tại đường dẫn này
+    # KHÔNG commit file này lên git!
+    credentials-path: "src/main/resources/firebase-service-account.json"
+    # Để skip Firebase nếu chưa cấu hình (dev mode)
+    enabled: false
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Logging
+# ─────────────────────────────────────────────────────────────────────────────
+logging:
+    level:
+        com.signlearn: DEBUG          # Log chi tiết code của mình
+        org.springframework.security: WARN
+        org.hibernate.SQL: WARN       # Bật DEBUG để xem SQL queries
+        org.springframework.web: INFO
+
+---
+# ─────────────────────────────────────────────────────────────────────────────
+# Profile: production
+# Kích hoạt bằng: SPRING_PROFILES_ACTIVE=prod
+# Hoặc Railway tự động set qua env vars
+# ─────────────────────────────────────────────────────────────────────────────
+spring:
+    config:
+        activate:
+            on-profile: prod
+
+    datasource:
+        # Railway PostgreSQL tự inject DATABASE_URL
+        url: ${DATABASE_URL}
+        # Railway dùng format: postgresql://user:pass@host:port/dbname
+        # Spring cần: jdbc:postgresql://host:port/dbname
+        # Dùng environment var SPRING_DATASOURCE_URL trực tiếp thay thế
+
+    jpa:
+        hibernate:
+            ddl-auto: validate    # Production: chỉ validate, không tự sửa schema
+
+jwt:
+    secret: ${JWT_SECRET}
+    expiration: 86400000
+
+ai:
+    service:
+        url: ${AI_SERVICE_URL}
+        timeout: 120000         # Timeout dài hơn cho production
+
+cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:https://your-app.vercel.app}
+
+firebase:
+    enabled: true
+
+logging:
+    level:
+        com.signlearn: INFO
+        root: WARN

@@ -1,0 +1,21 @@
+﻿# Java
+backend/target/
+*.class
+# Node
+frontend/node_modules/
+frontend/dist/
+# Python
+ai-service/venv/
+ai-service/__pycache__/
+*.pyc
+# Environment files (KHÔNG commit lên git)
+.env
+.env.local
+application-secrets.yml
+# Model files (quá lớn)
+*.pose
+*.h5
+ai-service/lexicons/
+
+#Firebase service account key (KHÔNG commit lên git)
+firebase-service-account.json

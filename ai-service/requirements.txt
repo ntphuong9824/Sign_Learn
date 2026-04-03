@@ -1,0 +1,7 @@
+fastapi==0.115.0
+uvicorn==0.30.6
+python-multipart==0.0.9
+pose-format @ git+https://github.com/sign-language-processing/pose.git
+spoken-to-signed @ git+https://github.com/sign-language-processing/spoken-to-signed-translation.git
+mediapipe==0.10.14
+numpy==1.26.4
