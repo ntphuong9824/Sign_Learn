@@ -1,8 +1,8 @@
 package com.signlearn.controller;
 
-import com.signlearn.common.ApiResponse;
-import com.signlearn.translation.dto.*;
-import com.signlearn.user.User;
+import com.signlearn.service.TranslationService;
+import com.signlearn.dto.*;
+import com.signlearn.entity.User;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -89,14 +89,14 @@ public class TranslationController {
      *   slf — Swiss Italian Sign Language    ✅ Lexicon cơ bản
      */
     @PostMapping("/text-to-pose")
-    public ResponseEntity<ApiResponse<TextToPoseResponse>> textToPose(
+    public ResponseEntity<APIResponse<TextToPoseResponse>> textToPose(
             @AuthenticationPrincipal User currentUser,
             @Valid @RequestBody TextToPoseRequest request) {
 
         TextToPoseResponse response = translationService.textToPose(
                 request, currentUser.getId()
         );
-        return ResponseEntity.ok(ApiResponse.success(response));
+        return ResponseEntity.ok(APIResponse.success(response));
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -131,7 +131,7 @@ public class TranslationController {
      * Continuous signing (câu dài) chưa chính xác hoàn toàn.
      */
     @PostMapping(value = "/video-to-text", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ApiResponse<VideoToTextResponse>> videoToText(
+    public ResponseEntity<APIResponse<VideoToTextResponse>> videoToText(
             @AuthenticationPrincipal User currentUser,
             @RequestParam("file") MultipartFile file,
             @RequestParam(defaultValue = "en")  String spokenLang,
@@ -143,7 +143,7 @@ public class TranslationController {
         VideoToTextResponse response = translationService.videoToText(
                 file, spokenLang, signedLang, currentUser.getId()
         );
-        return ResponseEntity.ok(ApiResponse.success(response));
+        return ResponseEntity.ok(APIResponse.success(response));
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -180,7 +180,7 @@ public class TranslationController {
      *   }
      */
     @GetMapping("/history")
-    public ResponseEntity<ApiResponse<Page<TranslationHistoryDTO>>> getHistory(
+    public ResponseEntity<APIResponse<Page<TranslationHistoryDTO>>> getHistory(
             @AuthenticationPrincipal User currentUser,
             @RequestParam(defaultValue = "0")  int page,
             @RequestParam(defaultValue = "20") int size) {
@@ -192,7 +192,7 @@ public class TranslationController {
                 currentUser.getId(),
                 PageRequest.of(page, safeSize)
         );
-        return ResponseEntity.ok(ApiResponse.success(history));
+        return ResponseEntity.ok(APIResponse.success(history));
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -214,11 +214,11 @@ public class TranslationController {
      *   }
      */
     @GetMapping("/cache/stats")
-    public ResponseEntity<ApiResponse<CacheStatsDTO>> getCacheStats(
+    public ResponseEntity<APIResponse<CacheStatsDTO>> getCacheStats(
             @AuthenticationPrincipal User currentUser) {
 
         CacheStatsDTO stats = translationService.getCacheStats();
-        return ResponseEntity.ok(ApiResponse.success(stats));
+        return ResponseEntity.ok(APIResponse.success(stats));
     }
 
     /**
@@ -232,13 +232,13 @@ public class TranslationController {
      * Response 200: { "success": true, "message": "Đã xoá cache" }
      */
     @DeleteMapping("/cache")
-    public ResponseEntity<ApiResponse<Void>> deleteCache(
+    public ResponseEntity<APIResponse<Void>> deleteCache(
             @RequestParam String text,
             @RequestParam(defaultValue = "en")  String spokenLang,
             @RequestParam(defaultValue = "ase") String signedLang) {
 
         translationService.deleteCache(text, spokenLang, signedLang);
-        return ResponseEntity.ok(ApiResponse.success("Đã xoá cache cho: " + text, null));
+        return ResponseEntity.ok(APIResponse.success("Đã xoá cache cho: " + text, null));
     }
 
     // ─────────────────────────────────────────────────────────────────────────

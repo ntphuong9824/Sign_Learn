@@ -1,6 +1,5 @@
 package com.signlearn.dto;
 
-import com.signlearn.dto.UserSummaryDTO;
 import lombok.*;
 
 /**

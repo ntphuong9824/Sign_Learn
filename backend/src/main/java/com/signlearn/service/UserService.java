@@ -180,7 +180,7 @@ public class UserService {
             throw new BadRequestException("Mật khẩu xác nhận không đúng");
         }
 
-        user.setDeleted(true);
+        user.setIsDeleted(true);
         user.setDeletedAt(LocalDateTime.now());
         // Ẩn thông tin nhạy cảm
         user.setEmail(user.getEmail() + "_deleted_" + System.currentTimeMillis());
@@ -257,4 +257,4 @@ public class UserService {
                 .orElseThrow(() -> new NotFoundException("Người dùng không tồn tại"));
     }
 
-}}
+}

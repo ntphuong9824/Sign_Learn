@@ -1,8 +1,6 @@
 package com.signlearn.controller;
 
-import com.signlearn.auth.dto.*;
-import com.signlearn.common.ApiResponse;
-import com.signlearn.dto.APIResponse;
+import com.signlearn.dto.*;
 import com.signlearn.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -57,7 +55,7 @@ public class AuthController {
      * Response 409 nếu email đã tồn tại.
      */
     @PostMapping("/register")
-    public ResponseEntity<ApiResponse<AuthResponse>> register(
+    public ResponseEntity<APIResponse<AuthResponse>> register(
             @Valid @RequestBody RegisterRequest request) {
 
         AuthResponse authResponse = authService.register(request);
@@ -93,7 +91,7 @@ public class AuthController {
      * Response 401 nếu sai email/password.
      */
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<AuthResponse>> login(
+    public ResponseEntity<APIResponse<AuthResponse>> login(
             @Valid @RequestBody LoginRequest request) {
 
         AuthResponse authResponse = authService.login(request);
@@ -125,7 +123,7 @@ public class AuthController {
      * Response 401 nếu refresh token không hợp lệ hoặc hết hạn.
      */
     @PostMapping("/refresh")
-    public ResponseEntity<ApiResponse<AuthResponse>> refresh(
+    public ResponseEntity<APIResponse<AuthResponse>> refresh(
             @Valid @RequestBody RefreshTokenRequest request) {
 
         AuthResponse authResponse = authService.refreshToken(request.getRefreshToken());

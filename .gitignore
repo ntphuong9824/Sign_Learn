@@ -19,3 +19,8 @@ ai-service/lexicons/
 
 #Firebase service account key (KHÔNG commit lên git)
 firebase-service-account.json
+
+# Local tooling / orchestration metadata
+.claude/
+.omc/
+backend/.omc/

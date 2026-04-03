@@ -1,12 +1,16 @@
 package com.signlearn.service;
 
-import com.signlearn.auth.dto.*;
-import com.signlearn.config.JwtConfig;
+import com.signlearn.config.JWTConfig;
+import com.signlearn.dto.AuthResponse;
+import com.signlearn.dto.LoginRequest;
+import com.signlearn.dto.RegisterRequest;
+import com.signlearn.dto.UserSummaryDTO;
 import com.signlearn.exception.ConflictException;
 import com.signlearn.exception.UnauthorizedException;
-import com.signlearn.user.User;
-import com.signlearn.user.UserRepository;
-import com.signlearn.user.dto.UserSummaryDTO;
+import com.signlearn.entity.RefreshToken;
+import com.signlearn.entity.User;
+import com.signlearn.repository.RefreshTokenRepository;
+import com.signlearn.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -52,7 +56,7 @@ public class AuthService {
     private final UserRepository       userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder      passwordEncoder;
-    private final JwtConfig            jwtConfig;
+    private final JWTConfig            jwtConfig;
     private final AuthenticationManager authenticationManager;
 
     // ─────────────────────────────────────────────────────────────────────────

@@ -1,17 +1,13 @@
 package com.signlearn.exception;
 
-import com.google.api.gax.rpc.NotFoundException;
-import com.signlearn.common.ApiResponse;
 import com.signlearn.dto.APIResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.coyote.BadRequestException;
 import org.springframework.http.*;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
-import javax.naming.ServiceUnavailableException;
 import java.util.HashMap;
 import java.util.Map;
 

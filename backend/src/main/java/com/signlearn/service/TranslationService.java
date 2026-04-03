@@ -3,11 +3,13 @@ package com.signlearn.service;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.signlearn.entity.TranslationCache;
+import com.signlearn.entity.TranslationHistory;
 import com.signlearn.entity.enums.TranslationType;
 import com.signlearn.exception.BadRequestException;
 import com.signlearn.exception.ServiceUnavailableException;
 import com.signlearn.dto.*;
 import com.signlearn.repository.TranslationCacheRepository;
+import com.signlearn.repository.TranslationHistoryRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,17 +32,17 @@ import java.util.Set;
 
 /**
  * TranslationService — proxy đến Python AI service (HuggingFace Spaces).
- *
+ * <p>
  * Chiến lược cache:
- *   - Cache key = "{spokenLang}:{signedLang}:{text_lowercase_trimmed}"
- *   - Cache lưu trong PostgreSQL (bảng translation_cache)
- *   - Cache hit → trả ngay, không gọi AI
- *   - Cache miss → gọi AI → lưu cache → trả kết quả
- *
+ * - Cache key = "{spokenLang}:{signedLang}:{text_lowercase_trimmed}"
+ * - Cache lưu trong PostgreSQL (bảng translation_cache)
+ * - Cache hit → trả ngay, không gọi AI
+ * - Cache miss → gọi AI → lưu cache → trả kết quả
+ * <p>
  * Xử lý lỗi AI service:
- *   - Timeout / Connection refused → ServiceUnavailableException (HTTP 503)
- *     → Frontend hiển thị "Đang khởi động, thử lại sau 30 giây"
- *   - AI trả lỗi 500 → RuntimeException
+ * - Timeout / Connection refused → ServiceUnavailableException (HTTP 503)
+ * → Frontend hiển thị "Đang khởi động, thử lại sau 30 giây"
+ * - AI trả lỗi 500 → RuntimeException
  */
 @Service
 @RequiredArgsConstructor
@@ -49,8 +51,8 @@ public class TranslationService {
 
     private final TranslationCacheRepository cacheRepository;
     private final TranslationHistoryRepository historyRepository;
-    private final RestTemplate               restTemplate;
-    private final ObjectMapper               objectMapper;
+    private final RestTemplate restTemplate;
+    private final ObjectMapper objectMapper;
 
     @Value("${ai.service.url}")
     private String aiServiceUrl;
@@ -70,7 +72,7 @@ public class TranslationService {
 
     @Transactional
     public TextToPoseResponse textToPose(TextToPoseRequest request, String userId) {
-        String text       = request.getText().trim();
+        String text = request.getText().trim();
         String spokenLang = request.getSpokenLang();
         String signedLang = request.getSignedLang();
 
@@ -84,7 +86,7 @@ public class TranslationService {
 
         // 2. Tạo cache key
         String cacheKey = buildCacheKey(text, spokenLang, signedLang);
-        long startTime  = System.currentTimeMillis();
+        long startTime = System.currentTimeMillis();
 
         // 3. Kiểm tra cache
         TranslationCache cached = cacheRepository.findByCacheKey(cacheKey).orElse(null);
@@ -94,7 +96,7 @@ public class TranslationService {
 
         if (cached != null) {
             log.debug("Cache HIT cho key: {}", cacheKey);
-            poseData  = parseJsonMap(cached.getPoseDataJson());
+            poseData = parseJsonMap(cached.getPoseDataJson());
             fromCache = true;
         } else {
             log.info("Cache MISS — gọi AI service cho: '{}' [{} → {}]",
@@ -146,7 +148,8 @@ public class TranslationService {
             // Gửi video multipart đến AI service
             MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
             body.add("file", new ByteArrayResource(videoFile.getBytes()) {
-                @Override public String getFilename() {
+                @Override
+                public String getFilename() {
                     return videoFile.getOriginalFilename() != null
                             ? videoFile.getOriginalFilename() : "video.mp4";
                 }
@@ -167,9 +170,9 @@ public class TranslationService {
 
             @SuppressWarnings("unchecked")
             Map<String, Object> responseBody = aiResponse.getBody();
-            String resultText  = responseBody != null
+            String resultText = responseBody != null
                     ? (String) responseBody.getOrDefault("text", "") : "";
-            double confidence  = responseBody != null
+            double confidence = responseBody != null
                     ? ((Number) responseBody.getOrDefault("confidence", 0.0)).doubleValue() : 0.0;
 
             // Lưu lịch sử
@@ -238,9 +241,9 @@ public class TranslationService {
             String text, String spokenLang, String signedLang) {
 
         Map<String, String> requestBody = Map.of(
-                "text",             text,
-                "spoken_language",  spokenLang,
-                "signed_language",  signedLang
+                "text", text,
+                "spoken_language", spokenLang,
+                "signed_language", signedLang
         );
 
         try {
@@ -265,12 +268,16 @@ public class TranslationService {
         }
     }
 
-    /** Tạo cache key chuẩn hoá */
+    /**
+     * Tạo cache key chuẩn hoá
+     */
     private String buildCacheKey(String text, String spokenLang, String signedLang) {
         return spokenLang + ":" + signedLang + ":" + text.toLowerCase();
     }
 
-    /** Lưu lịch sử dịch vào DB */
+    /**
+     * Lưu lịch sử dịch vào DB
+     */
     private void saveHistory(String userId, String text, String spokenLang,
                              String signedLang, TranslationType type, long processingMs) {
         TranslationHistory history = TranslationHistory.builder()
@@ -285,17 +292,22 @@ public class TranslationService {
         historyRepository.save(history);
     }
 
-    /** Parse JSON string → Map */
+    /**
+     * Parse JSON string → Map
+     */
     @SuppressWarnings("unchecked")
     private Map<String, Object> parseJsonMap(String json) {
         try {
-            return objectMapper.readValue(json, new TypeReference<Map<String, Object>>() {});
+            return objectMapper.readValue(json, new TypeReference<Map<String, Object>>() {
+            });
         } catch (Exception e) {
             throw new RuntimeException("Lỗi parse JSON từ AI service: " + e.getMessage(), e);
         }
     }
 
-    /** Serialize Map → JSON string */
+    /**
+     * Serialize Map → JSON string
+     */
     private String toJson(Object obj) {
         try {
             return objectMapper.writeValueAsString(obj);

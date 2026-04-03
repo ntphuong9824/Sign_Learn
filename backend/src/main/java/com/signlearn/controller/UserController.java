@@ -1,7 +1,8 @@
 package com.signlearn.controller;
 
-import com.signlearn.common.ApiResponse;
-import com.signlearn.user.dto.*;
+import com.signlearn.dto.*;
+import com.signlearn.entity.User;
+import com.signlearn.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -51,11 +52,11 @@ public class UserController {
      *   }
      */
     @GetMapping("/me")
-    public ResponseEntity<ApiResponse<UserProfileDTO>> getMyProfile(
+    public ResponseEntity<APIResponse<UserProfileDTO>> getMyProfile(
             @AuthenticationPrincipal User currentUser) {
 
         UserProfileDTO profile = userService.getProfile(currentUser.getId());
-        return ResponseEntity.ok(ApiResponse.success(profile));
+        return ResponseEntity.ok(APIResponse.success(profile));
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -75,12 +76,12 @@ public class UserController {
      *   { "success": true, "message": "Cập nhật thành công", "data": { UserProfileDTO } }
      */
     @PutMapping("/me")
-    public ResponseEntity<ApiResponse<UserProfileDTO>> updateProfile(
+    public ResponseEntity<APIResponse<UserProfileDTO>> updateProfile(
             @AuthenticationPrincipal User currentUser,
             @Valid @RequestBody UpdateProfileRequest request) {
 
         UserProfileDTO updated = userService.updateProfile(currentUser.getId(), request);
-        return ResponseEntity.ok(ApiResponse.success("Cập nhật thành công", updated));
+        return ResponseEntity.ok(APIResponse.success("Cập nhật thành công", updated));
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -101,12 +102,12 @@ public class UserController {
      * Response 400: nếu mật khẩu hiện tại sai hoặc confirm không khớp
      */
     @PutMapping("/me/password")
-    public ResponseEntity<ApiResponse<Void>> changePassword(
+    public ResponseEntity<APIResponse<Void>> changePassword(
             @AuthenticationPrincipal User currentUser,
             @Valid @RequestBody ChangePasswordRequest request) {
 
         userService.changePassword(currentUser.getId(), request);
-        return ResponseEntity.ok(ApiResponse.success("Đổi mật khẩu thành công", null));
+        return ResponseEntity.ok(APIResponse.success("Đổi mật khẩu thành công", null));
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -132,11 +133,11 @@ public class UserController {
      *   }
      */
     @GetMapping("/me/stats")
-    public ResponseEntity<ApiResponse<UserStatsDTO>> getMyStats(
+    public ResponseEntity<APIResponse<UserStatsDTO>> getMyStats(
             @AuthenticationPrincipal User currentUser) {
 
         UserStatsDTO stats = userService.getUserStats(currentUser.getId());
-        return ResponseEntity.ok(ApiResponse.success(stats));
+        return ResponseEntity.ok(APIResponse.success(stats));
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -153,11 +154,11 @@ public class UserController {
      * Response 400: nếu sai mật khẩu xác nhận
      */
     @DeleteMapping("/me")
-    public ResponseEntity<ApiResponse<Void>> deleteAccount(
+    public ResponseEntity<APIResponse<Void>> deleteAccount(
             @AuthenticationPrincipal User currentUser,
             @Valid @RequestBody DeleteAccountRequest request) {
 
         userService.deleteAccount(currentUser.getId(), request.getPassword());
-        return ResponseEntity.ok(ApiResponse.success("Tài khoản đã được xoá", null));
+        return ResponseEntity.ok(APIResponse.success("Tài khoản đã được xoá", null));
     }
 }
